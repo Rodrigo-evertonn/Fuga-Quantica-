@@ -6,11 +6,13 @@ using UnityEngine;
 /// para que os próximos integrantes possam substituir as formas por sprites
 /// sem alterar as regras da fase.
 /// </summary>
+[ExecuteAlways]
 public sealed class Fase1Bootstrap : MonoBehaviour
 {
     public static Fase1Bootstrap Instance { get; private set; }
 
     private readonly List<Bateria> baterias = new();
+    private readonly HashSet<Bateria> bateriasContabilizadas = new();
     private readonly List<GameObject> decoracoes = new();
     private JogadorQuantico jogador;
     private CapsulaFuga capsula;
@@ -42,9 +44,35 @@ public sealed class Fase1Bootstrap : MonoBehaviour
 
         Instance = this;
         quadrado = CriarSpriteQuadrado();
+        LimparElementosAnteriores();
         ConfigurarCamera();
         ConstruirMapa();
         CriarJogador();
+    }
+
+    private void LimparElementosAnteriores()
+    {
+        // Migra a versão anterior, que agrupava tudo em um único objeto.
+        GameObject grupoAntigo = GameObject.Find("Elementos da Fase 1");
+        if (grupoAntigo != null)
+        {
+            DestruirObjeto(grupoAntigo);
+        }
+
+        foreach (Fase1Gerado elemento in FindObjectsByType<Fase1Gerado>(FindObjectsSortMode.None))
+        {
+            DestruirObjeto(elemento.gameObject);
+        }
+    }
+
+    private static void DestruirObjeto(GameObject objeto)
+    {
+        if (Application.isPlaying)
+        {
+            Destroy(objeto);
+            return;
+        }
+        DestroyImmediate(objeto);
     }
 
     private void ConfigurarCamera()
@@ -152,7 +180,13 @@ public sealed class Fase1Bootstrap : MonoBehaviour
     private GameObject CriarBloco(string nome, Vector2 posicao, Vector2 tamanho, Color cor, int ordem, bool colisor)
     {
         GameObject objeto = new(nome);
+        // A prévia fica visível no Hierarchy, sem salvar scripts temporários na cena.
+        if (!Application.isPlaying)
+        {
+            objeto.hideFlags = HideFlags.DontSaveInEditor;
+        }
         objeto.transform.position = posicao;
+        objeto.AddComponent<Fase1Gerado>();
         objeto.transform.localScale = new Vector3(tamanho.x, tamanho.y, 1f);
         SpriteRenderer renderizador = objeto.AddComponent<SpriteRenderer>();
         renderizador.sprite = quadrado;
@@ -173,14 +207,23 @@ public sealed class Fase1Bootstrap : MonoBehaviour
     private Sprite CriarSpriteQuadrado()
     {
         Texture2D textura = new(1, 1);
+        if (!Application.isPlaying)
+        {
+            textura.hideFlags = HideFlags.DontSaveInEditor;
+        }
         textura.SetPixel(0, 0, Color.white);
         textura.Apply();
-        return Sprite.Create(textura, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+        Sprite sprite = Sprite.Create(textura, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+        if (!Application.isPlaying)
+        {
+            sprite.hideFlags = HideFlags.DontSaveInEditor;
+        }
+        return sprite;
     }
 
     public void Coletar(Bateria bateria)
     {
-        if (concluida || bateria.Coletada)
+        if (concluida || bateria == null || !bateriasContabilizadas.Add(bateria))
         {
             return;
         }
@@ -199,6 +242,7 @@ public sealed class Fase1Bootstrap : MonoBehaviour
             return;
         }
         coletadas = 0;
+        bateriasContabilizadas.Clear();
         foreach (Bateria bateria in baterias)
         {
             bateria.Restaurar();

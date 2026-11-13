@@ -1,5 +1,8 @@
 using UnityEngine;
 
+// Marcador para reconstruir a prévia no editor sem deixar duplicatas na cena.
+public sealed class Fase1Gerado : MonoBehaviour { }
+
 public sealed class Bateria : MonoBehaviour
 {
     public bool Coletada { get; private set; }
@@ -46,6 +49,10 @@ public sealed class CapsulaFuga : MonoBehaviour
     {
         corpo = GetComponent<SpriteRenderer>();
         GameObject painel = new("Luz da capsula");
+        if (!Application.isPlaying)
+        {
+            painel.hideFlags = HideFlags.DontSaveInEditor;
+        }
         painel.transform.SetParent(transform);
         painel.transform.localPosition = Vector3.up * 0.22f;
         painel.transform.localScale = new Vector3(0.55f, 0.3f, 1f);

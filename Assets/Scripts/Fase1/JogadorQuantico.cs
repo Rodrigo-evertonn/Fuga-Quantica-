@@ -50,7 +50,7 @@ public sealed class JogadorQuantico : MonoBehaviour
 
     public void Renascer(Vector2 posicao)
     {
-        corpo.velocity = Vector2.zero;
+        corpo.linearVelocity = Vector2.zero;
         corpo.position = posicao;
     }
 }

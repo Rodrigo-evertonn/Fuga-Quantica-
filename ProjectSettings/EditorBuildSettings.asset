@@ -6,7 +6,26 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Menu inicial.unity
+    guid: 442a2b7cca9aa402e981a3e800467471
+  - enabled: 1
     path: Assets/Scenes/Fase principal.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Scenes/Fase2 - Deposito.unity
+    guid: f3e977fd1c5bf4426b396aff687677ad
+  - enabled: 1
+    path: Assets/Scenes/Fase3 - Laboratorio.unity
+    guid: 969bcc5074f2f499792b7f40019fa837
+  - enabled: 1
+    path: Assets/Scenes/Fase4 - Reator.unity
+    guid: eb617cb55c7104d3d9c4927c1ec8cfb9
+  - enabled: 1
+    path: Assets/Scenes/Fase5 - Hangar.unity
+    guid: 63fa074eeb3c640618e73bfcfa28e7e6
+  - enabled: 1
+    path: Assets/Scenes/Vitoria.unity
+    guid: d5f949bf0e336455c82bf7cd4a65f6ad
   m_configObjects:
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
